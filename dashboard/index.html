@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PowerCATS Dashboard</title>
+  <meta name="description" content="Leituras dos sensores PowerCATS em tempo real, via MQTT.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <a class="voltar" href="../">← PowerCATS</a>
+      <h1>Sensores ao vivo</h1>
+      <div class="status" id="status" data-estado="conectando">
+        <span class="status-ponto" aria-hidden="true"></span>
+        <span id="status-texto">Conectando…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <p class="aviso">
+      Demonstração: os dados chegam por um broker MQTT público. Qualquer pessoa pode ler ou publicar
+      neste tópico → <code>powercats-ifsc-x7k2/#</code> em
+      <a href="https://www.hivemq.com/mqtt/public-mqtt-broker/" target="_blank" rel="noopener">broker.hivemq.com</a>.
+    </p>
+
+    <section class="resumo" aria-label="Resumo">
+      <div class="resumo-item"><span class="resumo-rotulo">Mensagens recebidas</span><span class="resumo-valor" id="total-ok">0</span></div>
+      <div class="resumo-item"><span class="resumo-rotulo">Mensagens ignoradas</span><span class="resumo-valor" id="total-ignoradas">0</span></div>
+      <div class="resumo-item"><span class="resumo-rotulo">Última mensagem</span><span class="resumo-valor" id="ultima">—</span></div>
+    </section>
+
+    <section aria-label="Gateways">
+      <h2>Por gateway</h2>
+      <div class="cartoes" id="cartoes">
+        <p class="vazio" id="vazio">Aguardando a primeira leitura (os sensores enviam a cada ~30 s)…</p>
+      </div>
+    </section>
+
+    <section aria-label="Mensagens recebidas">
+      <h2>Mensagens recebidas</h2>
+      <div class="tabela-rolagem">
+        <table class="log">
+          <thead><tr><th>Hora</th><th>Tópico</th><th>Conteúdo</th></tr></thead>
+          <tbody id="log"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <template id="modelo-cartao">
+    <article class="cartao">
+      <header class="cartao-topo">
+        <div>
+          <h3 class="cartao-nome"></h3>
+          <p class="cartao-sub"></p>
+        </div>
+        <span class="cartao-tempo"></span>
+      </header>
+      <div class="metricas">
+        <div class="metrica" data-campo="luz">
+          <span class="metrica-rotulo">Luminosidade</span>
+          <span class="metrica-valor"></span>
+          <svg class="grafico" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polyline /></svg>
+        </div>
+        <div class="metrica" data-campo="corrente">
+          <span class="metrica-rotulo">Corrente</span>
+          <span class="metrica-valor"></span>
+          <svg class="grafico" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polyline /></svg>
+        </div>
+        <div class="metrica" data-campo="potencia">
+          <span class="metrica-rotulo">Potência</span>
+          <span class="metrica-valor"></span>
+          <svg class="grafico" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><polyline /></svg>
+        </div>
+        <div class="metrica" data-campo="vibracao">
+          <span class="metrica-rotulo">Vibração</span>
+          <span class="metrica-valor"></span>
+          <span class="metrica-extra"></span>
+        </div>
+      </div>
+      <footer class="cartao-rodape">
+        <span class="cartao-contador"></span>
+        <span class="cartao-alerta"></span>
+      </footer>
+    </article>
+  </template>
+
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
